@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alt menü -->
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_saved">Kaydedilenler</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Ortak -->
+    <string name="action_cancel">Vazgeç</string>
+    <string name="action_retry">Tekrar dene</string>
+    <string name="cd_back">Geri</string>
+
+    <!-- Giriş / Kayıt -->
+    <string name="login_title">Kupon Paylaşım</string>
+    <string name="login_subtitle">Çalışan indirim kodlarını paylaş, topluluğun oylarıyla en iyilerini bul.</string>
+    <string name="hint_name">Kullanıcı adı</string>
+    <string name="hint_email">E-posta</string>
+    <string name="hint_password">Şifre</string>
+    <string name="action_sign_in">Giriş yap</string>
+    <string name="action_register">Kayıt ol</string>
+    <string name="login_switch_to_register">Hesabın yok mu? Kayıt ol</string>
+    <string name="login_switch_to_login">Zaten hesabın var mı? Giriş yap</string>
+    <string name="login_forgot_password">Şifremi unuttum</string>
+    <string name="login_or">veya</string>
+    <string name="login_google">Google ile devam et</string>
+
+    <!-- Ana sayfa -->
+    <string name="home_title">Kuponlar</string>
+    <string name="hint_search">Marka, kod veya açıklama ara</string>
+    <string name="add_coupon">Kupon ekle</string>
+    <string name="category_all">Tümü</string>
+    <string name="home_empty">Henüz aktif kupon yok. İlk paylaşan sen ol!</string>
+    <string name="home_empty_filtered">Aramanla eşleşen kupon bulunamadı.</string>
+
+    <!-- Detay -->
+    <string name="detail_title">Kupon detayı</string>
+    <string name="detail_not_found">Kupon bulunamadı.</string>
+    <string name="detail_banner_inactive">Bu kupon topluluk oylarıyla pasife alındı.</string>
+    <string name="detail_banner_expired">Bu kuponun süresi doldu.</string>
+    <string name="detail_banner_offline">Çevrimdışı kopya gösteriliyor. Güncel oylar için internete bağlan.</string>
+    <string name="detail_vote_title">Topluluk oyu</string>
+    <string name="action_copy">Kopyala</string>
+    <string name="code_copied">Kupon kodu kopyalandı</string>
+    <string name="action_worked">Çalıştı</string>
+    <string name="action_failed">Çalışmadı</string>
+    <string name="vote_hint_own">Kendi kuponuna oy veremezsin.</string>
+    <string name="vote_hint_disabled">Bu kupon için oy verilemiyor.</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_saved">Kaydedildi</string>
+    <string name="action_report">Şikayet et</string>
+    <string name="report_title">Şikayet nedeni</string>
+    <string-array name="report_reasons">
+        <item>Kod çalışmıyor veya sahte</item>
+        <item>Uygunsuz içerik</item>
+        <item>Spam veya tekrar</item>
+        <item>Diğer</item>
+    </string-array>
+
+    <!-- Kupon ekleme -->
+    <string name="add_title">Kupon paylaş</string>
+    <string name="hint_brand">Marka</string>
+    <string name="hint_code">Kupon kodu</string>
+    <string name="hint_category">Kategori</string>
+    <string name="hint_min_basket">Minimum sepet tutarı (₺, isteğe bağlı)</string>
+    <string name="hint_expiry">Son kullanma tarihi</string>
+    <string name="hint_description">Açıklama</string>
+    <string name="action_share">Paylaş</string>
+    <string name="coupon_shared">Kupon paylaşıldı</string>
+
+    <!-- Kaydedilenler -->
+    <string name="saved_title">Kaydedilenler</string>
+    <string name="saved_empty">Henüz kupon kaydetmedin.</string>
+
+    <!-- Profil -->
+    <string name="profile_title">Profil</string>
+    <string name="stat_shared">Paylaşılan</string>
+    <string name="stat_points">Puan</string>
+    <string name="stat_reliability">Güvenilirlik</string>
+    <string name="profile_my_coupons">Paylaştığım kuponlar</string>
+    <string name="profile_empty">Henüz kupon paylaşmadın.</string>
+    <string name="action_logout">Çıkış yap</string>
+    <string name="logout_confirm">Çıkış yapmak istediğine emin misin?</string>
+</resources>

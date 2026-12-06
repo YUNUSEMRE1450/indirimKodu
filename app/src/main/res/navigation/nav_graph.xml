@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/loginFragment">
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.indirimkodu.ui.auth.LoginFragment"
+        tools:layout="@layout/fragment_login" />
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.indirimkodu.ui.home.HomeFragment"
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_home_to_detail"
+            app:destination="@id/detailFragment" />
+        <action
+            android:id="@+id/action_home_to_add"
+            app:destination="@id/addCouponFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detailFragment"
+        android:name="com.example.indirimkodu.ui.detail.DetailFragment"
+        tools:layout="@layout/fragment_detail">
+        <argument
+            android:name="couponId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/addCouponFragment"
+        android:name="com.example.indirimkodu.ui.add.AddCouponFragment"
+        tools:layout="@layout/fragment_add_coupon" />
+
+    <fragment
+        android:id="@+id/savedFragment"
+        android:name="com.example.indirimkodu.ui.saved.SavedFragment"
+        tools:layout="@layout/fragment_saved">
+        <action
+            android:id="@+id/action_saved_to_detail"
+            app:destination="@id/detailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.indirimkodu.ui.profile.ProfileFragment"
+        tools:layout="@layout/fragment_profile">
+        <action
+            android:id="@+id/action_profile_to_detail"
+            app:destination="@id/detailFragment" />
+    </fragment>
+
+</navigation>

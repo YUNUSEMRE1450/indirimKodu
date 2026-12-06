@@ -1,0 +1,30 @@
+# Android Studio
+*.iml
+.idea/
+.DS_Store
+
+# Gradle
+.gradle/
+build/
+
+# Kotlin
+.kotlin/
+
+# Local configuration
+local.properties
+
+# Android build
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.log
+
+# Firebase
+**/google-services.json
+
+# Signing keys
+*.jks
+*.keystore
+.artifacts/

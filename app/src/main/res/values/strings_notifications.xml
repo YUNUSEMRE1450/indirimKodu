@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_expiry_id" translatable="false">expiry_reminders</string>
+    <string name="channel_expiry_name">Son kullanma hatırlatmaları</string>
+    <string name="channel_expiry_description">Kaydettiğin kuponların süresi dolmadan önce haber verir.</string>
+
+    <string name="channel_new_coupons_id" translatable="false">new_coupons</string>
+    <string name="channel_new_coupons_name">Yeni kuponlar</string>
+    <string name="channel_new_coupons_description">Topluluğa eklenen yeni kuponlardan haberdar eder.</string>
+
+    <string name="notif_expiry_title_single">Bir kuponun süresi dolmak üzere</string>
+    <string name="notif_expiry_title_multi">%d kuponun süresi yakında doluyor</string>
+</resources>

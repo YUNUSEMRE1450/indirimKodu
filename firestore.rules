@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------ Yardımcılar
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function onlyKeys(keys) {
+      return request.resource.data.keys().hasOnly(keys);
+    }
+    function isString(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    // ------------------------------------------------------------------ users/{uid}
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      // Kayıt: sayaçlar sıfırdan başlamak zorunda
+      allow create: if isOwner(uid)
+        && onlyKeys(['displayName', 'createdAt', 'sharedCount', 'points'])
+        && isString(request.resource.data.displayName, 1, 100)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.sharedCount == 0
+        && request.resource.data.points == 0;
+
+      // Kupon paylaşınca: yalnızca "paylaşım +1, puan +10" adımına izin var (CouponRules.POINTS_PER_SHARED_COUPON)
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sharedCount', 'points'])
+        && request.resource.data.sharedCount == resource.data.sharedCount + 1
+        && request.resource.data.points == resource.data.points + 10;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ coupons/{couponId}
+    match /coupons/{couponId} {
+
+      function couponPath() {
+        return /databases/$(database)/documents/coupons/$(couponId);
+      }
+      function votePath() {
+        return /databases/$(database)/documents/coupons/$(couponId)/votes/$(request.auth.uid);
+      }
+      // CouponCategory enum'uyla aynı kalmalı
+      function categoryOk(c) {
+        return c in ['FOOD', 'GROCERY', 'FASHION', 'ELECTRONICS', 'TRAVEL', 'OTHER'];
+      }
+      // CouponRules.shouldDeactivate ile aynı kural (eşik: 5)
+      function shouldBeActive(d) {
+        return !(d.failedCount >= 5 && d.failedCount > d.workedCount);
+      }
+      // Sayaç değişimi, aynı işlemde yazılan oy dokümanıyla birebir uyuşmalı
+      function voteMatchesCounters() {
+        let dw = request.resource.data.workedCount - resource.data.workedCount;
+        let df = request.resource.data.failedCount - resource.data.failedCount;
+        let after = getAfter(votePath()).data.value;
+        return !exists(votePath())
+          // İlk oy
+          ? ((after == 'worked' && dw == 1 && df == 0) || (after == 'failed' && df == 1 && dw == 0))
+          // Oy değiştirme: eski oy farklı olmalı, eski sayaç düşer yenisi artar
+          : (get(votePath()).data.value != after
+              && ((after == 'worked' && dw == 1 && df == -1) || (after == 'failed' && df == 1 && dw == -1)));
+      }
+
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && onlyKeys(['brand', 'code', 'description', 'category', 'minBasket', 'expiresAt',
+                     'createdBy', 'workedCount', 'failedCount', 'createdAt', 'isActive'])
+        && request.resource.data.createdBy == request.auth.uid
+        && isString(request.resource.data.brand, 1, 60)
+        && isString(request.resource.data.code, 1, 64)
+        && isString(request.resource.data.description, 0, 500)
+        && categoryOk(request.resource.data.category)
+        && request.resource.data.minBasket is number
+        && request.resource.data.minBasket >= 0
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.workedCount == 0
+        && request.resource.data.failedCount == 0
+        && request.resource.data.isActive == true;
+
+      // Güncelleme yalnızca oylama içindir: kendi kuponuna ve süresi dolmuş kupona oy yok
+      allow update: if signedIn()
+        && resource.data.createdBy != request.auth.uid
+        && resource.data.expiresAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['workedCount', 'failedCount', 'isActive'])
+        && request.resource.data.workedCount >= 0
+        && request.resource.data.failedCount >= 0
+        && request.resource.data.isActive == shouldBeActive(request.resource.data)
+        && existsAfter(votePath())
+        && voteMatchesCounters();
+
+      allow delete: if false;
+
+      // ---------------------------------------------------------------- coupons/{id}/votes/{uid}
+      match /votes/{voteUid} {
+
+        // Oy yazılırken kuponun sayaçları da aynı işlemde değişmiş olmalı
+        function countersChanged() {
+          let before = get(couponPath()).data;
+          let after = getAfter(couponPath()).data;
+          return before.workedCount != after.workedCount || before.failedCount != after.failedCount;
+        }
+
+        // Yalnızca kendi oyunu okuyabilir (işlem içinde "daha önce oy verdi mi" kontrolü için)
+        allow read: if isOwner(voteUid);
+
+        allow create, update: if isOwner(voteUid)
+          && onlyKeys(['value', 'createdAt'])
+          && request.resource.data.value in ['worked', 'failed']
+          && request.resource.data.createdAt == request.time
+          && countersChanged();
+
+        allow delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------------ reports/{kuponId_uid}
+    match /reports/{reportId} {
+      // Uygulama "bu kuponu zaten şikayet ettin mi" diye yalnızca kendi şikayet dokümanına bakabilir
+      allow get: if signedIn() && reportId.matches('.+_' + request.auth.uid);
+      allow list: if false;
+
+      allow create: if signedIn()
+        && onlyKeys(['couponId', 'reportedBy', 'reason', 'createdAt'])
+        && request.resource.data.reportedBy == request.auth.uid
+        && reportId == request.resource.data.couponId + '_' + request.auth.uid
+        && isString(request.resource.data.reason, 1, 200)
+        && request.resource.data.createdAt == request.time;
+
+      // Şikayetleri yalnızca Firebase Konsolu'ndan (yönetici) okuyup silersin
+      allow update, delete: if false;
+    }
+  }
+}
